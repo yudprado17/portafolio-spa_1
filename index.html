@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio Proyectos | Juan Sebastian</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --bg-body: #f4f7f6; --text-main: #212529; --card-bg: #ffffff; }
+        .dark-mode { --bg-body: #1a1a1a; --text-main: #f4f7f6; --card-bg: #2d2d2d; }
+
+        body { background-color: var(--bg-body); color: var(--text-main); font-family: 'Segoe UI', sans-serif; transition: 0.3s; }
+        #main-content { transition: opacity 0.3s ease; min-height: 600px; display: block; }
+        
+        .card, .testimonio-card, .nav-rapida, .modal-content { background-color: var(--card-bg) !important; color: var(--text-main) !important; }
+        
+        .nav-rapida { padding: 15px; border-radius: 50px; margin-top: -30px; position: relative; z-index: 10; border: 2px solid #0d6efd; display: inline-block; }
+        .card-proyecto { border: none; border-radius: 15px; overflow: hidden; transition: transform 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: block; }
+        .card-proyecto:hover { transform: translateY(-10px); }
+        .img-proyecto { height: 200px; width: 100%; object-fit: cover; }
+        .testimonio-card { border-left: 5px solid #dc3545; border-radius: 10px; padding: 20px; height: 100%; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: block; }
+        .estrellas { color: #ffc107; font-size: 1.2rem; display: block; }
+
+        .config-panel { position: absolute; top: 20px; right: 20px; z-index: 100; background: rgba(0,0,0,0.6); padding: 10px; border-radius: 15px; backdrop-filter: blur(5px); }
+        .btn-social { transition: 0.3s; border-radius: 10px; padding: 12px; font-weight: bold; text-decoration: none; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+    <aside class="config-panel d-flex gap-2">
+        <select id="langSelect" class="form-select form-select-sm" onchange="cambiarIdioma()">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+        </select>
+        <button onclick="toggleDarkMode()" class="btn btn-sm btn-light" id="btnTema">🌙</button>
+    </aside>
+
+    <header class="container-fluid d-flex justify-content-center align-items-center border-bottom border-primary border-5" 
+          style="background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1470'); 
+                   background-size: cover; background-position: center; height: 300px;">
+        <section class="text-center text-white">
+            <h1 class="display-2 fw-bold text-uppercase" style="cursor:pointer" id="txt-titulo" onclick="verSeccion('inicio')">Mi Portafolio</h1>
+            <p class="lead fs-3" id="txt-subtitulo">Juan Sebastian | Soporte Técnico & Desarrollo</p>
+        </section>
+    </header>
+
+    <nav class="container text-center">
+        <section class="nav-rapida shadow-sm px-4">
+            <button onclick="irA('proyectos-seccion')" class="btn btn-outline-primary rounded-pill fw-bold" id="btn-nav-proy">📂 Proyectos</button>
+            <button onclick="irA('testimonios-seccion')" class="btn btn-outline-danger rounded-pill fw-bold mx-2" id="btn-nav-test">💬 Testimonios</button>
+            <button onclick="irA('contacto-seccion')" class="btn btn-success rounded-pill fw-bold" id="btn-nav-cont">📱 Contacto</button>
+        </section>
+    </nav>
+
+    <main id="main-content"></main>
+
+    <footer class="container mt-5 mb-5 border-top pt-4 text-center">
+        <p class="text-muted" id="txt-footer">© 2026 Juan Sebastian - Estudiante CESDE | Soacha, Colombia</p>
+    </footer>
+
+    <script>
+        let vehiculos = [];
+        let contadorFactura = 5001;
+        const TARIFA_MINUTO = 100;
+        let idiomaActual = 'es';
+
+        const textos = {
+            es: {
+                titulo: "Mi Portafolio", subtitulo: "Juan Sebastian | Soporte Técnico & Desarrollo",
+                btnProy: "📂 Proyectos", btnTest: "💬 Testimonios", btnCont: "📱 Contacto",
+                perfilT: "Perfil Profesional", perfilD: "Estudiante de Tecnología en Sistemas en el CESDE, especialista en soporte técnico y lógica de programación aplicada.",
+                proyT: "Mis Proyectos", testT: "Testimonios", contT: "Contacto",
+                btnVer: "VER DETALLES", btnEje: "EJECUTAR", footer: "© 2026 Juan Sebastian - Estudiante CESDE | Soacha, Colombia"
+            },
+            en: {
+                titulo: "My Portfolio", subtitulo: "Juan Sebastian | Tech Support & Development",
+                btnProy: "📂 Projects", btnTest: "💬 Testimonials", btnCont: "📱 Contact",
+                perfilT: "Professional Profile", perfilD: "Systems Technology student at CESDE, specialist in technical support and applied programming logic.",
+                proyT: "My Projects", testT: "Testimonials", contT: "Contact",
+                btnVer: "VIEW DETAILS", btnEje: "EXECUTE", footer: "© 2026 Juan Sebastian - CESDE Student | Soacha, Colombia"
+            }
+        };
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('btnTema').innerText = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+
+        function cambiarIdioma() {
+            idiomaActual = document.getElementById('langSelect').value;
+            const t = textos[idiomaActual];
+            document.getElementById('txt-titulo').innerText = t.titulo;
+            document.getElementById('txt-subtitulo').innerText = t.subtitulo;
+            document.getElementById('btn-nav-proy').innerText = t.btnProy;
+            document.getElementById('btn-nav-test').innerText = t.btnTest;
+            document.getElementById('btn-nav-cont').innerText = t.btnCont;
+            verSeccion('inicio');
+        }
+
+        function irA(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            else { verSeccion('inicio'); setTimeout(() => document.getElementById(id).scrollIntoView({ behavior: 'smooth' }), 400); }
+        }
+
+        function verSeccion(seccion) {
+            const content = document.getElementById('main-content');
+            const t = textos[idiomaActual];
+            content.style.opacity = 0;
+
+            setTimeout(() => {
+                if (seccion === 'inicio') {
+                    content.innerHTML = `
+                        <section class="container mt-5">
+                            <article class="bg-white shadow-sm rounded p-4 border-start border-primary border-5">
+                                <h2 class="fw-bold">${t.perfilT}</h2>
+                                <p class="fs-5 text-secondary">${t.perfilD}</p>
+                            </article>
+                        </section>
+
+                        <section id="proyectos-seccion" class="container py-5">
+                            <h2 class="text-center mb-5 fw-bold text-uppercase">${t.proyT}</h2>
+                            <nav class="row justify-content-center gap-4">
+                                <article class="col-md-5 mb-4">
+                                    <section class="card card-proyecto h-100 shadow-sm">
+                                        <img src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?q=80&w=1470" class="img-proyecto">
+                                        <section class="card-body text-center">
+                                            <h4 class="fw-bold text-primary">Diagrama de Parqueo</h4>
+                                            <button onclick="verSeccion('diagrama')" class="btn btn-primary w-100 fw-bold">${t.btnVer}</button>
+                                        </section>
+                                    </section>
+                                </article>
+                                <article class="col-md-5 mb-4">
+                                    <section class="card card-proyecto h-100 shadow-sm">
+                                        <img src="https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=1470" class="img-proyecto">
+                                        <section class="card-body text-center">
+                                            <h4 class="fw-bold text-success">Sistema en Vivo</h4>
+                                            <button onclick="verSeccion('sistema')" class="btn btn-success w-100 fw-bold">${t.btnEje}</button>
+                                        </section>
+                                    </section>
+                                </article>
+                            </nav>
+                        </section>
+
+                        <section id="testimonios-seccion" class="container mb-5">
+                            <h2 class="text-center mb-4 fw-bold text-uppercase">${t.testT}</h2>
+                            <nav class="row g-4">
+                                <article class="col-md-4"><section class="testimonio-card text-center"><span class="estrellas">★★★★★</span><p>"Lógica técnica impecable."</p><h6>- Diego</h6></section></article>
+                                <article class="col-md-4"><section class="testimonio-card text-center" style="border-left-color: #0d6efd;"><span class="estrellas">★★★★★</span><p>"Estructura muy organizada."</p><h6>- Cristian</h6></section></article>
+                                <article class="col-md-4"><section class="testimonio-card text-center" style="border-left-color: #198754;"><span class="estrellas">★★★★★</span><p>"Soluciones eficientes."</p><h6>- Cesar</h6></section></article>
+                            </nav>
+                        </section>
+
+                        <section id="contacto-seccion" class="container py-5 bg-white rounded shadow-sm mb-5">
+                            <h2 class="text-center mb-4 fw-bold text-uppercase">${t.contT}</h2>
+                            <nav class="row g-3 px-4 justify-content-center">
+                                <article class="col-md-3"><a href="https://wa.me/57TUNUMERO" class="btn-social bg-success">WhatsApp</a></article>
+                                <article class="col-md-3"><a href="https://instagram.com/TUUSUARIO" class="btn-social" style="background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%);">Instagram</a></article>
+                                <article class="col-md-3"><a href="https://facebook.com/TUUSUARIO" class="btn-social" style="background-color: #1877F2;">Facebook</a></article>
+                            </nav>
+                        </section>
+                    `;
+                } 
+                else if (seccion === 'diagrama') {
+                    content.innerHTML = `<section class="container py-5 text-center"><button class="btn btn-dark mb-4" onclick="verSeccion('inicio')">← Volver</button><article class="diagrama-marco p-4 bg-white rounded border border-primary"><h3>LÓGICA DEL SISTEMA</h3><img src="diagrama.png" class="img-fluid rounded" onerror="this.src='https://via.placeholder.com/800x400'"></article></section>`;
+                }
+                else if (seccion === 'sistema') {
+                    content.innerHTML = `
+                        <section class="container py-5">
+                            <button class="btn btn-dark mb-4" onclick="verSeccion('inicio')">← Volver</button>
+                            <section class="row">
+                                <article class="col-md-4 mb-4">
+                                    <section class="card p-4 shadow-sm">
+                                        <h4 class="fw-bold text-success">Entrada Vehículo</h4>
+                                        <input type="text" id="placa" class="form-control mb-3 text-uppercase" placeholder="ABC-123">
+                                        <button onclick="registrarEntrada()" class="btn btn-success w-100 fw-bold">REGISTRAR</button>
+                                    </section>
+                                </article>
+                                <article class="col-md-8">
+                                    <section class="card p-4 shadow-sm">
+                                        <h4 class="fw-bold">Patio de Vehículos</h4>
+                                        <table class="table">
+                                            <thead><tr><th>Placa</th><th>Ingreso</th><th>Acción</th></tr></thead>
+                                            <tbody id="lista-p"></tbody>
+                                        </table>
+                                    </section>
+                                </article>
+                            </section>
+                        </section>`;
+                    actualizarT();
+                }
+                content.style.opacity = 1;
+                window.scrollTo(0,0);
+            }, 300);
+        }
+
+        function registrarEntrada() {
+            const p = document.getElementById('placa');
+            if(p.value) { 
+                vehiculos.push({placa: p.value.toUpperCase(), hora: new Date()}); 
+                p.value = ""; 
+                actualizarT(); 
+            }
+        }
+
+        function actualizarT() {
+            const l = document.getElementById('lista-p');
+            if(l) {
+                l.innerHTML = vehiculos.length === 0 ? '<tr><td colspan="3" class="text-center">No hay vehículos</td></tr>' : 
+                vehiculos.map((v, i) => `<tr><td class="fw-bold">${v.placa}</td><td>${v.hora.toLocaleTimeString()}</td><td><button onclick="cobrar(${i})" class="btn btn-danger btn-sm">COBRAR</button></td></tr>`).join('');
+            }
+        }
+
+        function cobrar(i) {
+            const v = vehiculos[i];
+            const ahora = new Date();
+            const min = Math.ceil((ahora - v.hora) / 60000);
+            const subtotal = min * TARIFA_MINUTO;
+            const iva = subtotal * 0.19;
+            const total = subtotal + iva;
+            
+            let recibo = "==========================================\n";
+            recibo += "       SISTEMA DE PARQUEO PROFESIONAL      \n";
+            recibo += "       NIT: 1023456789-1 | BOGOTA          \n";
+            recibo += "==========================================\n";
+            recibo += "FACTURA N°: " + (contadorFactura++) + "\n";
+            recibo += "FECHA: " + ahora.toLocaleDateString() + "\n";
+            recibo += "ATENDIDO POR: Juan Sebastian\n";
+            recibo += "------------------------------------------\n";
+            recibo += "PLACA:         " + v.placa + "\n";
+            recibo += "H. INGRESO:    " + v.hora.toLocaleTimeString() + "\n";
+            recibo += "H. SALIDA:     " + ahora.toLocaleTimeString() + "\n";
+            recibo += "TIEMPO TOTAL:  " + min + " MINUTOS\n";
+            recibo += "------------------------------------------\n";
+            recibo += "SUBTOTAL:      $" + subtotal.toLocaleString() + "\n";
+            recibo += "IVA (19%):     $" + iva.toLocaleString() + "\n";
+            recibo += "TOTAL A PAGAR: $" + total.toLocaleString() + "\n";
+            recibo += "==========================================\n";
+            recibo += "    ¡GRACIAS POR SU VISITA! - CESDE 2026   \n";
+            recibo += "==========================================\n";
+            
+            alert(recibo);
+            vehiculos.splice(i, 1);
+            actualizarT();
+        }
+
+        window.onload = function() { verSeccion('inicio'); };
+    </script>
+</body> 
+</html>
